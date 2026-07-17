@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>കഥാമുറ്റം | മലയാളം കഥകൾ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3E9D2;
+    --paper-2: #ECDFBE;
+    --ink: #2B1B12;
+    --ink-soft: #6B5A45;
+    --maroon: #8B2635;
+    --maroon-dark: #6B1C28;
+    --gold: #C89B3C;
+    --green: #2F4A3C;
+    --card-shadow: 0 2px 10px rgba(43,27,18,0.10), 0 1px 2px rgba(43,27,18,0.08);
+    --radius: 16px;
+    --font-scale: 1;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before{
+    content: "";
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(43,27,18,0.035) 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app{ position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding-bottom: 100px; }
+
+  /* Header */
+  header.site{
+    padding: 28px 20px 18px;
+  }
+  .eyebrow{
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--maroon);
+    font-weight: 600;
+  }
+  h1.site-title{
+    font-family: 'Manjari', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.1;
+    color: var(--ink);
+    margin: 4px 0 6px;
+  }
+  .site-sub{
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin: 0;
+  }
+  .motif-divider{
+    height: 14px;
+    margin: 18px 20px 0;
+    background:
+      linear-gradient(135deg, var(--gold) 25%, transparent 25%) -7px 0,
+      linear-gradient(225deg, var(--gold) 25%, transparent 25%) -7px 0,
+      linear-gradient(45deg, var(--gold) 25%, transparent 25%) 0 0,
+      linear-gradient(315deg, var(--gold) 25%, transparent 25%) 0 0;
+    background-position: 0 0, 7px 0, 0 0, 7px 0;
+    background-size: 14px 14px;
+    background-repeat: repeat-x;
+    background-color: var(--maroon);
+    border-radius: 3px;
+    opacity: 0.9;
+  }
+
+  /* Story list */
+  .story-list{ padding: 20px 16px 0; display: flex; flex-direction: column; gap: 14px; }
+  .story-card{
+    background: #FBF5E6;
+    border: 1px solid rgba(43,27,18,0.08);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .story-card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:4px;
+    background: var(--maroon);
+  }
+  .story-card:hover{ transform: translateY(-2px); box-shadow: 0 6px 18px rgba(43,27,18,0.14); }
+  .story-card:active{ transform: translateY(0); }
+  .story-card h2{
+    font-family: 'Manjari', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .story-preview{
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .story-meta{
+    display: flex; gap: 10px; align-items: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .story-meta .dot{ width:3px; height:3px; border-radius:50%; background: var(--ink-soft); opacity:0.5; }
+  .story-meta .author{ color: var(--ink-soft); font-weight: 500; }
+
+  /* Empty state */
+  .empty-state{
+    text-align: center;
+    padding: 60px 30px;
+    color: var(--ink-soft);
+  }
+  .empty-state .glyph{ font-size: 44px; margin-bottom: 12px; }
+  .empty-state p{ font-size: 16px; line-height: 1.7; margin: 0; }
+
+  /* FAB */
+  .fab{
+    position: fixed;
+    right: 20px; bottom: 24px;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: var(--maroon);
+    color: var(--gold);
+    border: none;
+    box-shadow: 0 6px 18px rgba(139,38,53,0.45);
+    font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .fab:hover{ background: var(--maroon-dark); transform: scale(1.05); }
+  .fab:focus-visible, button:focus-visible, .icon-btn:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  /* Sheet / Modal */
+  .overlay{
+    position: fixed; inset: 0;
+    background: rgba(43,27,18,0.45);
+    display: none;
+    z-index: 30;
+  }
+  .overlay.open{ display: block; }
+  .sheet{
+    position: fixed; left: 0; right: 0; bottom: 0;
+    max-width: 640px; margin: 0 auto;
+    background: var(--paper);
+    border-radius: 22px 22px 0 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 -8px 30px rgba(43,27,18,0.3);
+    z-index: 31;
+    display: none;
+  }
+  .sheet.open{ display: block; }
+  .sheet-handle{ width: 40px; height: 4px; background: rgba(43,27,18,0.2); border-radius: 4px; margin: 0 auto 16px; }
+  .sheet h3{
+    font-family: 'Manjari', sans-serif;
+    font-size: 22px; margin: 0 0 16px; color: var(--ink);
+  }
+  label{
+    display:block; font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
+    letter-spacing:0.06em; text-transform:uppercase; color: var(--ink-soft); margin: 14px 0 6px;
+  }
+  input[type=text], textarea{
+    width: 100%;
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(43,27,18,0.15);
+    background: #FBF5E6;
+    color: var(--ink);
+    resize: vertical;
+  }
+  textarea{ min-height: 180px; line-height: 1.8; }
+  .sheet-actions{ display:flex; gap: 10px; margin-top: 20px; }
+  .btn{
+    font-family: 'Manjari', sans-serif;
+    font-size: 16px; font-weight: 700;
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+  }
+  .btn-primary{ background: var(--maroon); color: var(--gold); }
+  .btn-primary:hover{ background: var(--maroon-dark); }
+  .btn-ghost{ background: transparent; color: var(--ink-soft); border: 1.5px solid rgba(43,27,18,0.15); }
+
+  /* Reading view */
+  .reader{
+    position: fixed; inset: 0;
+    background: var(--reader-bg, #FBF5E6);
+    z-index: 40;
+    display: none;
+    overflow-y: auto;
+    color: var(--reader-fg, var(--ink));
+  }
+  .reader.open{ display: block; }
+  .reader-top{
+    position: sticky; top: 0;
+    background: var(--reader-bg, #FBF5E6);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(43,27,18,0.08);
+    z-index: 2;
+  }
+  .icon-btn{
+    background: none; border: none; cursor: pointer;
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--ink);
+  }
+  .icon-btn:hover{ background: rgba(43,27,18,0.06); }
+  .reader-tools{ display: flex; gap: 4px; }
+  .reader-body{ max-width: 640px; margin: 0 auto; padding: 8px 22px 80px; }
+  .reader-body .motif-divider{ margin: 6px 0 22px; }
+  .reader-title{
+    font-family: 'Manjari', sans-serif;
+    font-weight: 700;
+    font-size: calc(30px * var(--font-scale));
+    line-height: 1.2;
+    margin: 6px 0 8px;
+  }
+  .reader-meta{
+    font-family:'Inter',sans-serif; font-size: 13px; color: var(--ink-soft);
+    display:flex; gap:10px; align-items:center; margin-bottom: 22px;
+  }
+  .reader-meta .dot{ width:3px; height:3px; border-radius:50%; background: var(--ink-soft); opacity:0.5; }
+  .reader-content{
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    font-size: calc(18px * var(--font-scale));
+    line-height: 1.95;
+    white-space: pre-wrap;
+  }
+  .reader-content p{ margin: 0 0 1.3em; }
+
+  /* Dark / sepia toggle */
+  .reader.theme-dark{ --reader-bg: #241C14; --reader-fg: #EDE1C9; }
+  .reader.theme-dark .reader-top{ border-bottom-color: rgba(237,225,201,0.1); }
+  .reader.theme-dark .icon-btn{ color: #EDE1C9; }
+  .reader.theme-dark .icon-btn:hover{ background: rgba(237,225,201,0.08); }
+  .reader.theme-dark .reader-meta{ color: #B8A985; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="site">
+    <div class="eyebrow">Malayalam Stories</div>
+    <h1 class="site-title">കഥാമുറ്റം</h1>
+    <p class="site-sub">നിങ്ങളുടെ കഥകൾ ഇവിടെ വായിക്കാം</p>
+  </header>
+  <div class="motif-divider"></div>
+
+  <div class="story-list" id="storyList"></div>
+</div>
+
+<button class="fab" id="fabAdd" aria-label="പുതിയ കഥ ചേർക്കുക" title="പുതിയ കഥ">+</button>
+
+<!-- Add/Edit Sheet -->
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <h3 id="sheetTitle">പുതിയ കഥ</h3>
+  <input type="hidden" id="storyId">
+  <label for="titleInput">കഥയുടെ പേര്</label>
+  <input type="text" id="titleInput" placeholder="ഉദാ: ഒരു മഴക്കാല ഓർമ്മ">
+  <label for="authorInput">എഴുതിയത് (ഐച്ഛികം)</label>
+  <input type="text" id="authorInput" placeholder="നിങ്ങളുടെ പേര്">
+  <label for="contentInput">കഥ ഇവിടെ ഒട്ടിക്കുക</label>
+  <textarea id="contentInput" placeholder="ഇവിടെ കഥ ടൈപ്പ് ചെയ്യുകയോ ഒട്ടിക്കുകയോ ചെയ്യുക..."></textarea>
+  <div class="sheet-actions">
+    <button class="btn btn-ghost" id="cancelBtn">റദ്ദാക്കുക</button>
+    <button class="btn btn-primary" id="saveBtn">സൂക്ഷിക്കുക</button>
+  </div>
+</div>
+
+<!-- Reader -->
+<div class="reader" id="reader">
+  <div class="reader-top">
+    <button class="icon-btn" id="backBtn" aria-label="തിരികെ">←</button>
+    <div class="reader-tools">
+      <button class="icon-btn" id="fontMinus" aria-label="ചെറിയ അക്ഷരം">A-</button>
+      <button class="icon-btn" id="fontPlus" aria-label="വലിയ അക്ഷരം">A+</button>
+      <button class="icon-btn" id="themeToggle" aria-label="വായന തീം">☾</button>
+      <button class="icon-btn" id="editBtn" aria-label="തിരുത്തുക">✎</button>
+      <button class="icon-btn" id="deleteBtn" aria-label="ഇല്ലാതാക്കുക">🗑</button>
+    </div>
+  </div>
+  <div class="reader-body">
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-meta">
+      <span id="readerAuthor"></span>
+      <span class="dot" id="readerDot" style="display:none;"></span>
+      <span id="readerMinutes"></span>
+    </div>
+    <div class="motif-divider"></div>
+    <div class="reader-content" id="readerContent"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'kathaamuttam_stories_v1';
+const FONT_KEY = 'kathaamuttam_font_scale';
+const THEME_KEY = 'kathaamuttam_reader_theme';
+
+function loadStories(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveStories(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+let stories = loadStories();
+let activeId = null;
+
+const storyList = document.getElementById('storyList');
+const overlay = document.getElementById('overlay');
+const sheet = document.getElementById('sheet');
+const sheetTitle = document.getElementById('sheetTitle');
+const storyIdInput = document.getElementById('storyId');
+const titleInput = document.getElementById('titleInput');
+const authorInput = document.getElementById('authorInput');
+const contentInput = document.getElementById('contentInput');
+const reader = document.getElementById('reader');
+
+function formatDate(iso){
+  const d = new Date(iso);
+  const months = ['ജനു','ഫെബ്','മാർ','ഏപ്രി','മേയ്','ജൂൺ','ജൂലൈ','ഓഗ','സെപ്റ്റ','ഒക്ടോ','നവം','ഡിസം'];
+  return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+}
+function readingMinutes(text){
+  const words = (text.trim().match(/\S+/g) || []).length;
+  return Math.max(1, Math.ceil(words / 150));
+}
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderList(){
+  if(stories.length === 0){
+    storyList.innerHTML = `
+      <div class="empty-state">
+        <div class="glyph">📜</div>
+        <p>ഇതുവരെ കഥകളൊന്നും ഇല്ല.<br>താഴെയുള്ള + ബട്ടൺ അമർത്തി ആദ്യ കഥ ചേർക്കൂ!</p>
+      </div>`;
+    return;
+  }
+  const sorted = [...stories].sort((a,b) => new Date(b.date) - new Date(a.date));
+  storyList.innerHTML = sorted.map(s => `
+    <div class="story-card" data-id="${s.id}">
+      <h2>${escapeHtml(s.title)}</h2>
+      <p class="story-preview">${escapeHtml(s.content.slice(0, 140))}</p>
+      <div class="story-meta">
+        ${s.author ? `<span class="author">${escapeHtml(s.author)}</span><span class="dot"></span>` : ''}
+        <span>${formatDate(s.date)}</span>
+        <span class="dot"></span>
+        <span>${readingMinutes(s.content)} മിനിറ്റ്</span>
+      </div>
+    </div>
+  `).join('');
+
+  storyList.querySelectorAll('.story-card').forEach(card => {
+    card.addEventListener('click', () => openReader(card.dataset.id));
+  });
+}
+
+// Sheet open/close
+function openSheet(editing){
+  overlay.classList.add('open');
+  sheet.classList.add('open');
+  if(editing){
+    sheetTitle.textContent = 'കഥ തിരുത്തുക';
+    const s = stories.find(x => x.id === activeId);
+    storyIdInput.value = s.id;
+    titleInput.value = s.title;
+    authorInput.value = s.author || '';
+    contentInput.value = s.content;
+  } else {
+    sheetTitle.textContent = 'പുതിയ കഥ';
+    storyIdInput.value = '';
+    titleInput.value = '';
+    authorInput.value = '';
+    contentInput.value = '';
+  }
+  setTimeout(() => titleInput.focus(), 100);
+}
+function closeSheet(){
+  overlay.classList.remove('open');
+  sheet.classList.remove('open');
+}
+document.getElementById('fabAdd').addEventListener('click', () => openSheet(false));
+document.getElementById('cancelBtn').addEventListener('click', closeSheet);
+overlay.addEventListener('click', () => { closeSheet(); closeReader(); });
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+  if(!title || !content){
+    alert('കഥയുടെ പേരും ഉള്ളടക്കവും നൽകുക.');
+    return;
+  }
+  const id = storyIdInput.value;
+  if(id){
+    const s = stories.find(x => x.id === id);
+    s.title = title; s.author = authorInput.value.trim(); s.content = content;
+  } else {
+    stories.push({
+      id: String(Date.now()),
+      title, author: authorInput.value.trim(), content,
+      date: new Date().toISOString()
+    });
+  }
+  saveStories(stories);
+  closeSheet();
+  renderList();
+  if(id && activeId === id) openReader(id);
+});
+
+// Reader
+const readerTitle = document.getElementById('readerTitle');
+const readerAuthor = document.getElementById('readerAuthor');
+const readerDot = document.getElementById('readerDot');
+const readerMinutes = document.getElementById('readerMinutes');
+const readerContent = document.getElementById('readerContent');
+
+function openReader(id){
+  const s = stories.find(x => x.id === id);
+  if(!s) return;
+  activeId = id;
+  readerTitle.textContent = s.title;
+  readerAuthor.textContent = s.author || '';
+  readerDot.style.display = s.author ? 'inline-block' : 'none';
+  readerMinutes.textContent = readingMinutes(s.content) + ' മിനിറ്റ് വായന';
+  readerContent.innerHTML = s.content.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g,'<br>')}</p>`).join('');
+  reader.classList.add('open');
+  reader.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+function closeReader(){
+  reader.classList.remove('open');
+  activeId = null;
+}
+document.getElementById('backBtn').addEventListener('click', closeReader);
+
+document.getElementById('deleteBtn').addEventListener('click', () => {
+  if(!activeId) return;
+  if(confirm('ഈ കഥ ഇല്ലാതാക്കണോ?')){
+    stories = stories.filter(x => x.id !== activeId);
+    saveStories(stories);
+    closeReader();
+    renderList();
+  }
+});
+document.getElementById('editBtn').addEventListener('click', () => {
+  if(!activeId) return;
+  openSheet(true);
+});
+
+// Font scale
+let fontScale = parseFloat(localStorage.getItem(FONT_KEY)) || 1;
+function applyFontScale(){
+  document.documentElement.style.setProperty('--font-scale', fontScale);
+  localStorage.setItem(FONT_KEY, fontScale);
+}
+applyFontScale();
+document.getElementById('fontPlus').addEventListener('click', () => {
+  fontScale = Math.min(1.5, +(fontScale + 0.1).toFixed(2));
+  applyFontScale();
+});
+document.getElementById('fontMinus').addEventListener('click', () => {
+  fontScale = Math.max(0.8, +(fontScale - 0.1).toFixed(2));
+  applyFontScale();
+});
+
+// Theme toggle (sepia / dark)
+let readerTheme = localStorage.getItem(THEME_KEY) || 'light';
+function applyTheme(){
+  reader.classList.toggle('theme-dark', readerTheme === 'dark');
+  document.getElementById('themeToggle').textContent = readerTheme === 'dark' ? '☀' : '☾';
+  localStorage.setItem(THEME_KEY, readerTheme);
+}
+applyTheme();
+document.getElementById('themeToggle').addEventListener('click', () => {
+  readerTheme = readerTheme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+});
+
+renderList();
+</script>
+</body>
+</html>
